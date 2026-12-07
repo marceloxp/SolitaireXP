@@ -125,7 +125,7 @@ function createStockWaste(state, handlers) {
   stock.type = 'button';
   stock.className = 'pile pile-stock';
   stock.dataset.pile = PILE.STOCK;
-  stock.setAttribute('aria-label', 'Monte');
+  stock.setAttribute('aria-label', 'Stock');
   stock.addEventListener('click', () => handlers.onStockClick?.());
 
   if (state.stock.length) {

@@ -14,6 +14,7 @@ import {
 import { createDragHandlerManager, getTableauGroupElements } from './drag-handler.js';
 import {
   createScoreState,
+  markActivity,
   registerMove,
   tickTimer,
 } from './score.js';
@@ -125,6 +126,7 @@ function boot() {
   initPwaInstall();
   initPwaUpdate();
   exposeDevTools();
+  bindVisibilityPause();
   updateMenuContinueButton();
   previewAllFooterButtons();
   showScreen('menu');
@@ -270,6 +272,21 @@ function startTimer() {
   }, 1000);
 }
 
+// Pause the clock (and idle penalty) while the app is in the background.
+function bindVisibilityPause() {
+  document.addEventListener('visibilitychange', () => {
+    if (document.body.dataset.screen !== 'game' || won) {
+      return;
+    }
+    if (document.hidden) {
+      stopTimer();
+      saveGame(gameState, scoreState);
+    } else {
+      startTimer();
+    }
+  });
+}
+
 function stopTimer() {
   if (timerId) {
     clearInterval(timerId);
@@ -333,7 +350,12 @@ async function performUndo() {
   const before = captureUndoContext();
 
   gameState = snapshot.gameState;
-  scoreState = snapshot.scoreState;
+  // Undo restores points, never the clock.
+  scoreState = {
+    ...snapshot.scoreState,
+    elapsedSeconds: scoreState.elapsedSeconds,
+  };
+  markActivity(scoreState);
 
   if (undoMove.type === 'stock-draw' && before.wasteCardEl) {
     const fromRect = before.wasteCardEl.getBoundingClientRect();
@@ -379,6 +401,7 @@ async function performStockClick() {
     }
 
     pushHistory(snapshot);
+    markActivity(scoreState);
     const drawnCard = gameState.waste[gameState.waste.length - 1];
 
     mountFlyingCard(stockCardEl, fromRect);
@@ -395,6 +418,7 @@ async function performStockClick() {
   const result = drawFromStock(gameState);
   if (result.action === 'recycle') {
     pushHistory(snapshot);
+    markActivity(scoreState);
     await refresh();
   }
 }

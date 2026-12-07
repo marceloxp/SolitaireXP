@@ -15,8 +15,13 @@ export function createScoreState(initialScore = 0) {
   };
 }
 
-export function registerMove(scoreState, moveType) {
+/** Any player action (draw, recycle, undo) resets the idle-time penalty clock. */
+export function markActivity(scoreState) {
   scoreState.idleSeconds = 0;
+}
+
+export function registerMove(scoreState, moveType) {
+  markActivity(scoreState);
   switch (moveType) {
     case 'waste-to-tableau':
       scoreState.score += SCORE.WASTE_TO_TABLEAU;
