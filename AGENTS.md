@@ -17,6 +17,7 @@ Klondike (Draw-1) solitaire PWA: vanilla HTML/CSS/JS + GSAP (vendored, no build 
 | `js/render.js` | `renderGame` (first paint), **`syncGameDom`** (incremental DOM), `syncWastePileDom` / `syncFoundationPileDom`, **`ensurePileSlot`** (persistent dashed slot under waste/foundation cards). |
 | `js/drag-handler.js` | **`createDragHandlerManager`**: sync Draggable instances instead of recreating every `refresh()`. Drag groups on `#drag-layer`. On drag start from waste/foundation, call `ensurePileSlot`. On rejected drop, remove `peekEl`; on accepted drop, do not remove `peekEl` (may be reused after `refresh()`). |
 | `js/move-animation.js` | Animations via `#drag-layer`; undo pile reveal via `revealUndonePileTops`. |
+| `js/motion.js` | `prefersReducedMotion()` shared by animations and splash. |
 | `js/main.js` | Bootstrap, menu/game flow, undo, click moves, **`runExclusive` / `isBusy`** (one animated action at a time). |
 | `js/splash.js` | Splash timing; waits for logo + **`preloadGameCardImages()`**. |
 | `js/win-animation.js` | Win cascade + overlay. |
@@ -24,6 +25,7 @@ Klondike (Draw-1) solitaire PWA: vanilla HTML/CSS/JS + GSAP (vendored, no build 
 | `js/pwa-update.js` | Update banner when a new service worker is ready. |
 | `css/style.css` | Layout, menu, felt, themes (runtime vars from palette). |
 | `css/cards.css` | Card / pile positioning. |
+| `tests/` | `node:test` suites for the pure modules (`game-state.js`, `score.js`). `package.json` exists only for `npm test` (`type: module`); the game has no dependencies. |
 | `service-worker.js` | Cache-first offline; **bump `CACHE_NAME` when `ASSETS` changes** (and usually bump `index.html` `?v=` + menu version on user-facing releases). |
 
 ## Rules of thumb
@@ -42,13 +44,15 @@ Klondike (Draw-1) solitaire PWA: vanilla HTML/CSS/JS + GSAP (vendored, no build 
 python3 -m http.server 8989
 ```
 
+Rule tests (Node 20+, no install): `npm test`. Run them after touching `game-state.js` or `score.js`.
+
 Needs HTTP (not `file://`). After editing JS/CSS, unregister the service worker and clear caches or you may keep seeing old code.
 
 **Phone on LAN IP:** `pwa-update.js` only registers the service worker on `https:` or `localhost` / `127.0.0.1` — not on raw `http://192.168.x.x`. Testing on a phone via PC IP often skips the SW (fewer cache surprises); use localhost on desktop or HTTPS if you need SW behavior.
 
 ## Game (implemented)
 
-Draw-1 Klondike, drag, click-to-move, undo (max 3, `MAX_UNDO` in `main.js`), auto-complete, Win 3.1 scoring. GSAP vendored under `js/vendor/` for offline PWA. Themes: **Classic** (default), **Alice** (`assets/themes/alice/`).
+Draw-1 Klondike, drag, click-to-move, undo (max 3, `MAX_UNDO` in `main.js`; restores points, never the clock), auto-complete, Win 3.1 scoring (idle penalty −2 per 10 s; any action incl. stock draw/undo resets it via `markActivity`; timer pauses while the page is hidden). GSAP vendored under `js/vendor/` for offline PWA. Themes: **Classic** (default), **Alice** (`assets/themes/alice/`).
 
 ## CSS gotcha
 

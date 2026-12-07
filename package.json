@@ -1,0 +1,9 @@
+{
+  "name": "solitairexp",
+  "private": true,
+  "type": "module",
+  "description": "Dev-only: lets Node run the rule tests. The game itself has no build step or dependencies.",
+  "scripts": {
+    "test": "node --test --disable-warning=ExperimentalWarning tests/"
+  }
+}

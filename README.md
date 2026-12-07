@@ -43,6 +43,12 @@ Open [http://localhost:8989](http://localhost:8989).
 
 If you change JS or CSS, hard-refresh or clear the service worker cache — otherwise you may keep seeing an old build.
 
+Rule tests (Node 20+, nothing to install):
+
+```bash
+npm test
+```
+
 ## Tech
 
 Vanilla HTML, CSS, and JavaScript with [GSAP](https://gsap.com/) for animations. No build step, no framework, no backend. Game state lives in `localStorage`. Deployed on GitHub Pages.
