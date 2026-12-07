@@ -1,5 +1,4 @@
 import { createShuffledDeck } from './deck.js';
-import { foundationIndexForSuit } from './card.js';
 
 export const PILE = {
   STOCK: 'stock',
@@ -239,15 +238,6 @@ export function drawFromStock(state) {
   }
   state.moves += 1;
   return { action: 'recycle' };
-}
-
-export function findFoundationTarget(state, source) {
-  for (let i = 0; i < state.foundations.length; i += 1) {
-    if (canMoveToFoundation(state, source, i)) {
-      return i;
-    }
-  }
-  return -1;
 }
 
 export function autoMoveToFoundation(state, cardId) {

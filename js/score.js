@@ -63,7 +63,3 @@ export function formatTime(totalSeconds) {
   const seconds = totalSeconds % 60;
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
-
-export function playSound(name) {
-  void name;
-}

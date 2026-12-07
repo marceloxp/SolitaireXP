@@ -49,7 +49,7 @@ export function getAllFaceCardImagePaths() {
   return paths;
 }
 
-function preloadImage(src) {
+export function preloadImage(src) {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => resolve();
@@ -62,12 +62,4 @@ export function preloadGameCardImages() {
   const urls = new Set(getAllFaceCardImagePaths());
   urls.add(getActiveTheme().cardBack);
   return Promise.all([...urls].map(preloadImage));
-}
-
-export function foundationIndexForSuit(suit) {
-  return SUITS.indexOf(suit);
-}
-
-export function suitForFoundationIndex(index) {
-  return SUITS[index];
 }

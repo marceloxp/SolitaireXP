@@ -1,5 +1,6 @@
 import { cardImagePath } from './card.js';
 import { PILE } from './game-state.js';
+import { formatTime } from './score.js';
 
 const TABLEAU_OFFSET = 22;
 
@@ -331,14 +332,8 @@ function updateCardElement(el, card, options) {
 
 export function updateHud(hud, scoreState, gameState) {
   hud.querySelector('[data-score]').textContent = String(scoreState.score);
-  hud.querySelector('[data-time]').textContent = formatHudTime(scoreState.elapsedSeconds);
+  hud.querySelector('[data-time]').textContent = formatTime(scoreState.elapsedSeconds);
   hud.querySelector('[data-moves]').textContent = String(gameState?.moves ?? 0);
-}
-
-function formatHudTime(totalSeconds) {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
 export function getDropTargets() {

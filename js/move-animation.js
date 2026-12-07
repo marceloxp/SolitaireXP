@@ -1,4 +1,5 @@
 import { cardImagePath } from './card.js';
+import { prefersReducedMotion } from './motion.js';
 import { locateCard, PILE } from './game-state.js';
 import {
   TABLEAU_OFFSET,
@@ -10,10 +11,6 @@ import {
 const DURATION = 0.22;
 const EASE = 'power2.out';
 const LAYER_Z = 3000;
-
-function prefersReducedMotion() {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
 
 function getLayer() {
   return document.querySelector('#drag-layer');
@@ -290,24 +287,6 @@ export async function animateStockToWaste(cardEl, drawnCard, fromRect, toRect) {
   } finally {
     cardEl.remove();
     gsap.set(cardEl, { clearProps: 'all' });
-    setAnimating(false);
-  }
-}
-
-export async function animateWasteToPlay(cardEl, fromRect, toRect) {
-  if (!cardEl || !fromRect || !toRect) {
-    return;
-  }
-  setAnimating(true);
-  try {
-    if (cardEl.parentElement === getLayer()) {
-      await flyDelta(cardEl, fromRect, toRect);
-      cardEl.remove();
-      gsap.set(cardEl, { clearProps: 'all' });
-    } else {
-      await flyOnLayer(cardEl, fromRect, toRect);
-    }
-  } finally {
     setAnimating(false);
   }
 }

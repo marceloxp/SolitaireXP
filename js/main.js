@@ -39,7 +39,6 @@ import {
   animateCardToTarget,
   animateDragGroupOnLayer,
   animateStockToWaste,
-  animateWasteToPlay,
   animateWasteToStockUndo,
   captureUndoContext,
   detectUndoMove,
@@ -56,19 +55,6 @@ const gameRoot = document.querySelector('#game-root');
 const dragLayer = document.querySelector('#drag-layer');
 
 const MAX_UNDO = 3;
-
-// TEMP: preview all footer/menu action buttons — set to true to force-show hidden buttons
-const PREVIEW_ALL_FOOTER_BUTTONS = false;
-
-function previewAllFooterButtons() {
-  if (!PREVIEW_ALL_FOOTER_BUTTONS) {
-    return;
-  }
-  document.querySelector('#btn-continue').hidden = false;
-  document.querySelector('#btn-install').hidden = false;
-  document.querySelector('#btn-auto-complete').hidden = false;
-  document.querySelector('#btn-undo').hidden = false;
-}
 
 let gameState = dealNewGame();
 let scoreState = createScoreState();
@@ -115,7 +101,6 @@ function updateMenuContinueButton() {
   }
   const saved = loadGame();
   continueBtn.hidden = !(saved?.gameState && !saved.gameState.won);
-  previewAllFooterButtons();
 }
 
 function boot() {
@@ -128,7 +113,6 @@ function boot() {
   exposeDevTools();
   bindVisibilityPause();
   updateMenuContinueButton();
-  previewAllFooterButtons();
   showScreen('menu');
 }
 
@@ -303,7 +287,6 @@ async function refresh() {
   updateHud(hud, scoreState, gameState);
   updateAutoCompleteButton();
   updateUndoButton();
-  previewAllFooterButtons();
   saveGame(gameState, scoreState);
 
   if (!dragManager) {
@@ -515,7 +498,7 @@ async function finishClickMove({
     syncWastePileDom(gameState);
     const located = locateCard(gameState, cardId);
     const toRect = getPlayTargetRect(gameState, located.pile, located.index ?? 0, cardId);
-    await animateWasteToPlay(cardEl, fromRect, toRect);
+    await animateCardToTarget(cardEl, fromRect, toRect);
   } else if (target?.pile === PILE.TABLEAU && groupEls?.length) {
     mountTableauGroupOnLayer(groupEls);
     syncTableauColumnHeights();

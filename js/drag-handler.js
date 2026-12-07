@@ -6,24 +6,6 @@ import {
   syncTableauColumnHeights,
 } from './render.js';
 
-export function attachDragHandlers({
-  gameState,
-  onDropAttempt,
-  onCardClick,
-  getDropTargets,
-  getCardElements,
-}) {
-  const manager = createDragHandlerManager({
-    getGameState: () => gameState,
-    onDropAttempt,
-    onCardClick,
-    getDropTargets,
-    getCardElements,
-  });
-  manager.sync();
-  return manager.destroy;
-}
-
 export function createDragHandlerManager({
   getGameState,
   onDropAttempt,
@@ -270,8 +252,4 @@ function parseDropTarget(el) {
     pile: el.dataset.pile,
     index: Number(el.dataset.index),
   };
-}
-
-export function flashInvalid(el) {
-  gsap.fromTo(el, { x: -8 }, { x: 0, duration: 0.15, repeat: 3, yoyo: true });
 }

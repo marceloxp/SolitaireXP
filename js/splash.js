@@ -1,21 +1,9 @@
-import { preloadGameCardImages } from './card.js';
+import { preloadGameCardImages, preloadImage } from './card.js';
+import { prefersReducedMotion } from './motion.js';
 
 const MIN_VISIBLE_MS = 1000;
 const FADE_MS = 450;
 const HANDOFF_MS = 720;
-
-function preloadImage(src) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve();
-    img.onerror = () => resolve();
-    img.src = src;
-  });
-}
-
-function prefersReducedMotion() {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
 
 function finishSplash(splash) {
   splash.remove();

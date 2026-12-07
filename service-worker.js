@@ -26,6 +26,7 @@ const ASSETS = [
   './js/pwa-update.js',
   './js/splash.js',
   './js/move-animation.js',
+  './js/motion.js',
   './js/main.js',
   './assets/logo.png',
   './assets/icons/icon-192.png',

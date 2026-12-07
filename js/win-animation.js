@@ -1,11 +1,8 @@
 import { PILE } from './game-state.js';
 import { createCardElement } from './render.js';
+import { prefersReducedMotion } from './motion.js';
 
 const DEV_BACKDROP_CLASS = 'win-celebration-backdrop';
-
-function prefersReducedMotion() {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
 
 function measureCardSize(container) {
   const sample = container.querySelector('.card');
@@ -148,8 +145,6 @@ export function playWinAnimation(container, gameState) {
   if (prefersReducedMotion()) {
     ordered.forEach((item, index) => {
       const target = fanTarget(index, ordered.length, cardSize);
-      const startLeft = gsap.getProperty(item.el, 'left');
-      const startTop = gsap.getProperty(item.el, 'top');
       gsap.set(item.el, {
         left: target.left,
         top: target.top,
