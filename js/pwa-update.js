@@ -122,7 +122,11 @@ export function initPwaUpdate() {
   if (!('serviceWorker' in navigator) || !shouldRegisterServiceWorker()) {
     return;
   }
-  window.addEventListener('load', () => {
+  // boot() runs after the splash, usually long after `load` has fired —
+  // a plain `load` listener would never run and the SW would never register.
+  if (document.readyState === 'complete') {
     registerServiceWorker();
-  });
+  } else {
+    window.addEventListener('load', () => registerServiceWorker(), { once: true });
+  }
 }

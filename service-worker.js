@@ -1,4 +1,4 @@
-const CACHE_NAME = 'solitairexp-v62';
+const CACHE_NAME = 'solitairexp-v63';
 
 const SUITS = ['hearts', 'diamonds', 'clubs', 'spades'];
 const RANK_LABELS = ['A', '02', '03', '04', '05', '06', '07', '08', '09', '10', 'J', 'Q', 'K'];
@@ -59,8 +59,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // ignoreSearch: index.html asks for `js/main.js?v=x.y.z`, precache stores `./js/main.js`.
+  // Safe because each release gets its own CACHE_NAME.
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       if (cached) {
         return cached;
       }
@@ -71,7 +73,12 @@ self.addEventListener('fetch', (event) => {
         const copy = response.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         return response;
-      }).catch(() => cached);
+      }).catch(() => {
+        if (event.request.mode === 'navigate') {
+          return caches.match('./index.html');
+        }
+        return Response.error();
+      });
     }),
   );
 });
