@@ -43,11 +43,15 @@ Open [http://localhost:8989](http://localhost:8989).
 
 If you change JS or CSS, hard-refresh or clear the service worker cache — otherwise you may keep seeing an old build.
 
-Rule tests (Node 20+, nothing to install):
+Tests:
 
 ```bash
-npm test
+npm test               # game rules + scoring (Node 20+, nothing to install)
+npm run test:browser   # headless Chrome: clock, undo, auto-complete, smoke play
+npm run test:offline   # real service worker with the server shut down
 ```
+
+Browser tests need [Playwright](https://playwright.dev/) (`npm i -g playwright-core`).
 
 ## Tech
 

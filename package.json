@@ -2,8 +2,11 @@
   "name": "solitairexp",
   "private": true,
   "type": "module",
-  "description": "Dev-only: lets Node run the rule tests. The game itself has no build step or dependencies.",
+  "description": "Dev-only: test scripts. The game itself has no build step or dependencies.",
   "scripts": {
-    "test": "node --test --disable-warning=ExperimentalWarning tests/"
+    "test": "node --test --disable-warning=ExperimentalWarning tests/",
+    "test:browser": "node tools/browser-test.cjs",
+    "test:offline": "node tools/offline-test.cjs",
+    "test:all": "npm test && npm run test:browser && npm run test:offline"
   }
 }

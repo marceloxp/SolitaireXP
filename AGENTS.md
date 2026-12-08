@@ -25,7 +25,8 @@ Klondike (Draw-1) solitaire PWA: vanilla HTML/CSS/JS + GSAP (vendored, no build 
 | `js/pwa-update.js` | Update banner when a new service worker is ready. |
 | `css/style.css` | Layout, menu, felt, themes (runtime vars from palette). |
 | `css/cards.css` | Card / pile positioning. |
-| `tests/` | `node:test` suites for the pure modules (`game-state.js`, `score.js`). `package.json` exists only for `npm test` (`type: module`); the game has no dependencies. |
+| `tests/` | `node:test` suites for the pure modules (`game-state.js`, `score.js`). `package.json` exists only for the test scripts (`type: module`); the game has no dependencies. |
+| `tools/` | Dev-only browser tests (headless Chrome via Playwright, found locally or globally): `browser-test.cjs` (clock/undo/idle/visibility, auto-complete win, smoke play; `-- --perf` benchmark) and `offline-test.cjs` (real SW, server shut down = offline, incl. ignored-release scenario). Both run on a temp copy of the working tree; `SITE_REF=<commit>` tests an old version. |
 | `service-worker.js` | Cache-first offline; **bump `CACHE_NAME` when `ASSETS` changes** (and usually bump `index.html` `?v=` + menu version on user-facing releases). |
 
 ## Rules of thumb
@@ -44,7 +45,7 @@ Klondike (Draw-1) solitaire PWA: vanilla HTML/CSS/JS + GSAP (vendored, no build 
 python3 -m http.server 8989
 ```
 
-Rule tests (Node 20+, no install): `npm test`. Run them after touching `game-state.js` or `score.js`.
+Tests: `npm test` (rules, Node 20+, no install) · `npm run test:browser` · `npm run test:offline` · `npm run test:all` before a release. Browser tests need Playwright (`npm i -g playwright-core`) and Chrome or Playwright's Chromium.
 
 Needs HTTP (not `file://`). After editing JS/CSS, unregister the service worker and clear caches or you may keep seeing old code.
 
