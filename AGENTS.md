@@ -20,7 +20,7 @@ Klondike (Draw-1) solitaire PWA: vanilla HTML/CSS/JS + GSAP (vendored, no build 
 | `js/motion.js` | `prefersReducedMotion()` shared by animations and splash. |
 | `js/main.js` | Bootstrap, menu/game flow, undo, click moves, **`runExclusive` / `isBusy`** (one animated action at a time). |
 | `js/splash.js` | Splash timing; waits for logo + **`preloadGameCardImages()`**. |
-| `js/win-animation.js` | Win cascade + overlay. |
+| `js/win-animation.js` | Win celebration: foundation cards fly in mirrored spirals and build a heart (bottom tip → top, arc-length spaced), heart beats behind the overlay; tap skips; toolbar hidden via `body.is-celebrating`. Preview without winning: **`?preview=win`** (renders only, never saves). |
 | `js/pwa-install.js` | Chromium install prompt (`#btn-install`). |
 | `js/pwa-update.js` | Update banner when a new service worker is ready. |
 | `css/style.css` | Layout, menu, felt, themes (runtime vars from palette). |
@@ -37,7 +37,7 @@ Klondike (Draw-1) solitaire PWA: vanilla HTML/CSS/JS + GSAP (vendored, no build 
 - Tableau column height: `syncTableauColumnHeights()` counts DOM cards only (not game state).
 - Waste/foundation show one card in DOM; **`.pile-slot`** is always present for the dashed frame under cards.
 - UI is English. About dedication names (**MarceloXP**, **Silvana**) are fixed.
-- Dev console: `__solitaire.save()` / `load()` / `previewWin()` (see `main.js`).
+- Dev console: `__solitaire.save()` / `load()` / `previewWin()` (see `main.js`). URL `?preview=win` shows the win celebration with a fake finished game.
 
 ## Local dev
 

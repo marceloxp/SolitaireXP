@@ -63,7 +63,7 @@ Developer notes for contributors and AI agents: see [`AGENTS.md`](AGENTS.md).
 
 - **Game** — [MarceloXP](https://github.com/marceloxp) ❤️ Silvana
 - **Cards** — *Casino Card Pack* by Moxica (playground)
-- **Code** — written with Claude Sonnet 5 and Composer 2.5 on [Cursor](https://cursor.com/)
+- **Code** — built with Claude Sonnet 5 & Composer 2.5 on [Cursor](https://cursor.com/), polished with Claude Opus 5.5 in [Claude Code](https://claude.com/claude-code)
 
 ## License
 

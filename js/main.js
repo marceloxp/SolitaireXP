@@ -4,6 +4,7 @@ import {
   applyMoveToTableau,
   autoMoveToFoundation,
   canAutoComplete,
+  createInitialState,
   dealNewGame,
   drawFromStock,
   getAutoCompleteMoves,
@@ -11,6 +12,7 @@ import {
   locateCard,
   serializeState,
 } from './game-state.js';
+import { SUITS, createCard } from './card.js';
 import { createDragHandlerManager, getTableauGroupElements } from './drag-handler.js';
 import {
   createScoreState,
@@ -223,6 +225,7 @@ function goHome() {
     return;
   }
   stopTimer();
+  clearWinAnimation();
   saveGame(gameState, scoreState);
   showScreen('menu');
   updateMenuContinueButton();
@@ -656,10 +659,30 @@ function exposeDevTools() {
   console.info('[SolitaireXP] Dev: __solitaire.save() | load() | previewWin()');
 }
 
+// `?preview=win`: show the win celebration with a fake finished game.
+// Renders only — never saves, so the player's real saved game is untouched.
+async function previewWinFromUrl() {
+  const fake = createInitialState();
+  SUITS.forEach((suit, index) => {
+    for (let rank = 1; rank <= 13; rank += 1) {
+      fake.foundations[index].push(createCard(suit, rank, true));
+    }
+  });
+  showScreen('game');
+  syncGameDom(gameRoot, fake, {});
+  await playWinAnimation(gameRoot, fake);
+  showWinOverlay(app, () => {
+    location.replace(location.pathname);
+  });
+}
+
 async function start() {
   try {
     await initSplash();
     boot();
+    if (new URLSearchParams(location.search).get('preview') === 'win') {
+      await previewWinFromUrl();
+    }
   } catch (error) {
     console.error('[SolitaireXP] Boot failed:', error);
     document.querySelector('#splash')?.remove();

@@ -516,9 +516,29 @@ html.has-saved-game #btn-continue {
   position: fixed;
   inset: 0;
   display: grid;
-  place-items: center;
-  background: rgba(0, 0, 0, 0.45);
+  justify-items: center;
+  align-items: start;
+  /* text sits right below the heart; --win-text-top is set by win-animation.js */
+  padding: var(--win-text-top, 62vh) 16px 0;
+  text-align: center;
   z-index: 3000;
+}
+
+.win-overlay-content {
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+body.is-celebrating .toolbar {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+
+/* Blocks the board and toolbar (Home/New) during the celebration; a tap skips it. */
+.win-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1800;
 }
 
 .win-celebration-backdrop {
@@ -526,18 +546,24 @@ html.has-saved-game #btn-continue {
   inset: 0;
   z-index: 1500;
   pointer-events: none;
+  /* table at 60% darkness; warm halo centered on the heart (--heart-x/y set in win-animation.js) */
   background:
-    radial-gradient(ellipse at 50% 35%, rgba(255, 255, 220, 0.12), transparent 55%),
-    rgba(0, 0, 0, 0.28);
+    radial-gradient(circle at var(--heart-x, 50%) var(--heart-y, 35%), rgba(255, 236, 190, 0.22), rgba(255, 236, 190, 0.06) 28%, transparent 48%),
+    rgba(0, 0, 0, 0.6);
 }
 
 #game-root.is-winning .card {
   visibility: hidden;
 }
 
+#game-root.is-winning .board {
+  opacity: 0.25;
+  transition: opacity 0.5s ease;
+}
+
 .win-flying-card {
   pointer-events: none;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
 }
 
 .win-overlay h2 {
