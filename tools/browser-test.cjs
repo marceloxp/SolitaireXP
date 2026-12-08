@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Browser checks in headless Chrome (no service worker), on a temp copy of the working tree:
 //   undo keeps the clock, stock draws reset the idle penalty, clock pauses while hidden,
-//   auto-complete reaches the win screen, smoke play (clicks, drags, undo) with no JS errors.
+//   auto-complete reaches the win screen, "No more moves" notice, smoke play (clicks, drags, undo) with no JS errors.
 // Usage: npm run test:browser            (add -- --perf for the CPU-throttled animation benchmark)
 const {
   sleep, loadPlaywright, launchChromium, copySite, cleanupTempDirs, createStaticServer,
@@ -122,6 +122,46 @@ async function testAutoCompleteWins(browser, url) {
   await ctx.close();
 }
 
+// One useful move left: A♠ to the foundation flips 5♥, and then nothing helps.
+function oneMoveFromStuckState() {
+  const c = (suit, rank, faceUp = true) => ({
+    id: `${suit}-${rank}-s`, suit, rank, color: suit === 'hearts' || suit === 'diamonds' ? 'red' : 'black', faceUp,
+  });
+  const tableau = [[c('hearts', 5, false), c('spades', 1)], [c('clubs', 4, false), c('diamonds', 9)], [], [], [], [], []];
+  return { stock: [c('clubs', 3), c('hearts', 3)], waste: [], foundations: [[], [], [], []], tableau, won: false, moves: 0 };
+}
+
+async function testNoMoreMoves(browser, url) {
+  const { ctx, page, errors } = await openApp(browser, url, { state: oneMoveFromStuckState() });
+  const notice = () => page.isVisible('.stuck-overlay');
+  const tapAce = async () => {
+    await page.click('[data-card-id="spades-1-s"]');
+    await sleep(900);
+  };
+  await page.click('#btn-continue');
+  await page.waitForSelector('.pile-tableau .card');
+  const quietWhileMovesLeft = !(await notice());
+  await tapAce();
+  const shownWhenStuck = await notice();
+  await page.click('.stuck-keep');
+  await page.click('.pile-stock');
+  await sleep(700);
+  const keepPlayingSilences = !(await notice());
+  await page.click('#btn-undo');
+  await sleep(700);
+  await page.click('#btn-undo');
+  await sleep(900);
+  await tapAce();
+  const backAfterUndo = await notice();
+  await page.click('.stuck-new');
+  await sleep(600);
+  const newGameDeals = !(await notice()) && (await page.$$('.pile-tableau .card')).length === 28;
+  check('no more moves: quiet while moves remain, shown when stuck', quietWhileMovesLeft && shownWhenStuck);
+  check('no more moves: Keep playing silences it until undo makes moves again', keepPlayingSilences && backAfterUndo);
+  check('no more moves: New game deals a fresh game', newGameDeals && !errors.length, errors.join(' | '));
+  await ctx.close();
+}
+
 async function testSmokePlay(browser, url) {
   const { ctx, page, errors } = await openApp(browser, url);
   await page.click('#btn-new-game');
@@ -205,6 +245,7 @@ async function benchmarkAutoComplete(browser, url, label, css) {
     await testStockDrawIsActivity(browser, url);
     await testClockPausesWhenHidden(browser, url);
     await testAutoCompleteWins(browser, url);
+    await testNoMoreMoves(browser, url);
     await testSmokePlay(browser, url);
     if (PERF) {
       console.log('\nAuto-complete animation, CPU throttled 6x (frame times in ms):');

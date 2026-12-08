@@ -12,6 +12,7 @@ Classic **Klondike solitaire** (Draw-1) in the browser — Windows 3.1 vibes, mo
 - **Drag or tap** — move cards by dragging, or tap a valid card/stack and the game plays it for you
 - **Undo** — take back up to 3 moves
 - **Auto-complete** — when every card is face-up and the stock is empty, finish the game in one tap
+- **No more moves** — tells you when the game is stuck; start a new game or keep playing (undo still works)
 - **Win 3.1 scoring** — points, move count, and timer
 - **Saves automatically** — close the tab and pick up where you left off
 - **Works offline** — install as a PWA and play without a connection (Chromium browsers show an **Install app** button on the menu)

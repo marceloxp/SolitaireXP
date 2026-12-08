@@ -16,6 +16,7 @@ import {
   drawFromStock,
   getAutoCompleteMoves,
   getMovableRun,
+  hasProductiveMoves,
   isGameWon,
   locateCard,
   serializeState,
@@ -173,4 +174,76 @@ test('save format round-trips and rejects garbage', () => {
   assert.equal(deserializeState('not json'), null);
   assert.equal(deserializeState('{"foo":1}'), null);
   assert.equal(deserializeState('null'), null);
+});
+
+// Empty board: each stuck test sets up only the cards it is about.
+const board = () => createInitialState();
+
+test('no more moves: stuck when nothing useful is left', () => {
+  const s = board();
+  s.tableau[0] = [card('hearts', 5, false), card('spades', 9)];
+  s.tableau[1] = [card('clubs', 4, false), card('diamonds', 9)];
+  s.stock = [card('clubs', 3), card('hearts', 3)];
+  assert.ok(!hasProductiveMoves(s));
+});
+
+test('no more moves: any stock or waste card that fits counts (Draw-1 recycles forever)', () => {
+  const s = board();
+  s.tableau[0] = [card('hearts', 5, false), card('spades', 9)];
+  s.stock = [card('hearts', 8), card('clubs', 3)];
+  assert.ok(hasProductiveMoves(s), 'buried stock card onto tableau');
+  s.stock = [card('clubs', 3)];
+  s.waste = [card('diamonds', 1)];
+  assert.ok(hasProductiveMoves(s), 'Ace to foundation');
+});
+
+test('no more moves: tableau to foundation and revealing a face-down card count', () => {
+  const s = board();
+  s.tableau[0] = [card('hearts', 5, false), card('spades', 1)];
+  assert.ok(hasProductiveMoves(s), 'Ace up');
+
+  const t = board();
+  t.tableau[0] = [card('hearts', 5, false), card('hearts', 8)];
+  t.tableau[1] = [card('clubs', 4, false), card('spades', 9)];
+  assert.ok(hasProductiveMoves(t), 'moving 8 reveals a card');
+});
+
+test('no more moves: shuffles that go nowhere do not count', () => {
+  const s = board();
+  // Lone King to an empty column, and 8♥ hopping between two equal 9s.
+  s.tableau[0] = [card('spades', 13)];
+  s.tableau[1] = [card('clubs', 4, false), card('spades', 9), card('hearts', 8)];
+  s.tableau[2] = [card('diamonds', 4, false), card('clubs', 9)];
+  assert.ok(!hasProductiveMoves(s));
+});
+
+test('no more moves: emptying a column counts only if a King can use it', () => {
+  const s = board();
+  s.tableau[0] = [card('hearts', 8)];
+  s.tableau[1] = [card('clubs', 4, false), card('spades', 9)];
+  assert.ok(!hasProductiveMoves(s));
+  s.stock = [card('diamonds', 13)];
+  assert.ok(hasProductiveMoves(s));
+});
+
+test('no more moves: splitting a run counts if the exposed card can go somewhere', () => {
+  const s = board();
+  s.foundations[0] = [card('clubs', 1), card('clubs', 2), card('clubs', 3), card('clubs', 4), card('clubs', 5), card('clubs', 6)];
+  // 7♣ under 6♥ (not a sequence); 6♥ can go onto 7♠, exposing 7♣ for the foundation.
+  s.tableau[0] = [card('diamonds', 2, false), card('clubs', 7), card('hearts', 6)];
+  s.tableau[1] = [card('diamonds', 3, false), card('spades', 7)];
+  assert.ok(hasProductiveMoves(s));
+});
+
+test('no more moves: borrowing a foundation card counts only if it opens a real move', () => {
+  const spades = Array.from({ length: 10 }, (_, i) => card('spades', i + 1));
+  const s = board();
+  s.foundations[0] = spades;
+  // ♠10 comes down onto ♦J, then ♦9 goes onto it and reveals a card.
+  s.tableau[0] = [card('hearts', 13), card('clubs', 12), card('diamonds', 11)];
+  s.tableau[1] = [card('clubs', 4, false), card('diamonds', 9)];
+  assert.ok(hasProductiveMoves(s));
+  // Without the ♦9 there, bringing ♠10 down leads nowhere.
+  s.tableau[1] = [card('clubs', 4, false), card('diamonds', 5)];
+  assert.ok(!hasProductiveMoves(s));
 });

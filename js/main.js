@@ -8,6 +8,7 @@ import {
   dealNewGame,
   drawFromStock,
   getAutoCompleteMoves,
+  hasProductiveMoves,
   isGameWon,
   locateCard,
   serializeState,
@@ -65,6 +66,8 @@ let timerId = null;
 let won = false;
 let history = [];
 let isBusy = false;
+// "Keep playing" silences the stuck notice until a useful move shows up again.
+let stuckNoticeDismissed = false;
 
 const BUSY_BUTTON_IDS = [
   'btn-home',
@@ -226,6 +229,7 @@ function goHome() {
   }
   stopTimer();
   clearWinAnimation();
+  clearStuckNotice();
   saveGame(gameState, scoreState);
   showScreen('menu');
   updateMenuContinueButton();
@@ -237,6 +241,7 @@ function startNewGame() {
   }
   stopTimer();
   clearWinAnimation();
+  clearStuckNotice();
   won = false;
   gameState = dealNewGame();
   scoreState = createScoreState();
@@ -302,6 +307,55 @@ async function refresh() {
     });
   }
   dragManager.sync();
+  checkStuck();
+}
+
+function checkStuck() {
+  if (won || isGameWon(gameState) || canAutoComplete(gameState)
+    || hasProductiveMoves(gameState)) {
+    stuckNoticeDismissed = false;
+    return;
+  }
+  if (stuckNoticeDismissed || app.querySelector('.stuck-overlay')) {
+    return;
+  }
+  const overlay = document.createElement('div');
+  overlay.className = 'confirm-overlay stuck-overlay';
+  overlay.innerHTML = `
+    <div class="confirm-box" role="alertdialog" aria-labelledby="stuck-title">
+      <h2 id="stuck-title" class="stuck-title">No more moves</h2>
+      <p>There are no useful moves left.</p>
+      <div class="confirm-actions">
+        <button type="button" class="confirm-cancel stuck-keep">
+          <span>Keep playing</span>
+        </button>
+        <button type="button" class="confirm-ok stuck-new">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          <span>New game</span>
+        </button>
+      </div>
+    </div>
+  `;
+  const keepPlaying = () => {
+    stuckNoticeDismissed = true;
+    overlay.remove();
+  };
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) {
+      keepPlaying();
+    }
+  });
+  overlay.querySelector('.stuck-keep').addEventListener('click', keepPlaying);
+  overlay.querySelector('.stuck-new').addEventListener('click', () => {
+    overlay.remove();
+    startNewGame();
+  });
+  app.appendChild(overlay);
+}
+
+function clearStuckNotice() {
+  stuckNoticeDismissed = false;
+  app.querySelector('.stuck-overlay')?.remove();
 }
 
 function snapshotState() {

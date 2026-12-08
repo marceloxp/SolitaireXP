@@ -279,6 +279,98 @@ export function canAutoComplete(state) {
   return !isGameWon(state);
 }
 
+function fitsAnyFoundation(state, card) {
+  return state.foundations.some((pile) => canPlaceOnFoundation(card, pile));
+}
+
+function fitsAnyColumn(state, card, exceptColumn = -1) {
+  return state.tableau.some((pile, col) => col !== exceptColumn && canPlaceOnTableau(card, pile));
+}
+
+// Is there a move that makes progress? Not a solver: it looks one move ahead
+// (two when a foundation card comes back down to open a spot) and ignores
+// shuffles that only go round in circles (a run between equal spots, a lone King
+// to an empty column). Draw-1 recycles without limit, so every stock and waste
+// card counts as reachable.
+export function hasProductiveMoves(state) {
+  if (progressExists(state, null)) {
+    return true;
+  }
+  // Borrow a card back from a foundation: useful only if it opens a real move.
+  for (const pile of state.foundations) {
+    const card = topCard(pile);
+    if (!card) {
+      continue;
+    }
+    for (let column = 0; column < state.tableau.length; column += 1) {
+      if (!canPlaceOnTableau(card, state.tableau[column])) {
+        continue;
+      }
+      const next = cloneState(state);
+      next.tableau[column].push(next.foundations[state.foundations.indexOf(pile)].pop());
+      if (progressExists(next, { column, cardId: card.id })) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+// `lent`: a foundation card just placed on a column; sending it straight back,
+// or burying it under a stock card, does not count as progress.
+function progressExists(state, lent) {
+  const reserve = [...state.stock, ...state.waste];
+
+  for (const card of reserve) {
+    if (fitsAnyFoundation(state, card) || fitsAnyColumn(state, card, lent ? lent.column : -1)) {
+      return true;
+    }
+  }
+
+  const kingWaitingForSpace = reserve.some((card) => card.rank === 13)
+    || state.tableau.some((pile) => pile.some((card, i) => (
+      i > 0 && card.faceUp && card.rank === 13 && getMovableRun(pile, i)
+    )));
+
+  for (let col = 0; col < state.tableau.length; col += 1) {
+    const pile = state.tableau[col];
+    const top = topCard(pile);
+    if (top?.faceUp && top.id !== lent?.cardId && fitsAnyFoundation(state, top)) {
+      return true;
+    }
+
+    for (let i = 0; i < pile.length; i += 1) {
+      if (!getMovableRun(pile, i)) {
+        continue;
+      }
+      const base = pile[i];
+      const targets = state.tableau.filter((target, t) => (
+        t !== col && canPlaceOnTableau(base, target) && !(i === 0 && !target.length)
+      ));
+      if (!targets.length) {
+        continue;
+      }
+      if (i === 0) {
+        if (kingWaitingForSpace) {
+          return true;
+        }
+        continue;
+      }
+      const below = pile[i - 1];
+      if (!below.faceUp) {
+        return true;
+      }
+      // Splitting a run is useful only if the exposed card can go somewhere.
+      if (fitsAnyFoundation(state, below)
+        || reserve.some((card) => canPlaceOnTableau(card, [below]))) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
 export function getAutoCompleteMoves(state) {
   const moves = [];
   const snapshot = cloneState(state);

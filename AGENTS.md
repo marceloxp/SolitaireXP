@@ -11,7 +11,7 @@ Klondike (Draw-1) solitaire PWA: vanilla HTML/CSS/JS + GSAP (vendored, no build 
 | `js/themes.js` | Theme ids, `setTheme` / `applyTheme`, card backs per theme. |
 | `js/card.js` | Card helpers, `cardImagePath`, `preloadGameCardImages()` (all faces + active back). |
 | `js/deck.js` | Shuffle / deal. |
-| `js/game-state.js` | Rules and move validation (pure, no DOM). |
+| `js/game-state.js` | Rules and move validation (pure, no DOM). **`hasProductiveMoves`**: one-move-ahead stuck check (not a solver) behind the "No more moves" notice. |
 | `js/score.js` | Win 3.1 scoring. |
 | `js/storage.js` | `localStorage` save/load. |
 | `js/render.js` | `renderGame` (first paint), **`syncGameDom`** (incremental DOM), `syncWastePileDom` / `syncFoundationPileDom`, **`ensurePileSlot`** (persistent dashed slot under waste/foundation cards). |
@@ -53,7 +53,7 @@ Needs HTTP (not `file://`). After editing JS/CSS, unregister the service worker 
 
 ## Game (implemented)
 
-Draw-1 Klondike, drag, click-to-move, undo (max 3, `MAX_UNDO` in `main.js`; restores points, never the clock), auto-complete, Win 3.1 scoring (idle penalty −2 per 10 s; any action incl. stock draw/undo resets it via `markActivity`; timer pauses while the page is hidden). GSAP vendored under `js/vendor/` for offline PWA. Themes: **Classic** (default), **Alice** (`assets/themes/alice/`).
+Draw-1 Klondike, drag, click-to-move, "No more moves" notice (`checkStuck` at the end of `refresh()`; **Keep playing** silences it until a useful move exists again), undo (max 3, `MAX_UNDO` in `main.js`; restores points, never the clock), auto-complete, Win 3.1 scoring (idle penalty −2 per 10 s; any action incl. stock draw/undo resets it via `markActivity`; timer pauses while the page is hidden). GSAP vendored under `js/vendor/` for offline PWA. Themes: **Classic** (default), **Alice** (`assets/themes/alice/`).
 
 ## CSS gotcha
 

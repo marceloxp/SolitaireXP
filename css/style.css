@@ -611,6 +611,19 @@ body.is-celebrating .toolbar {
   margin: 0 0 20px;
 }
 
+.stuck-overlay .confirm-box {
+  max-width: 360px;
+}
+
+.stuck-overlay .confirm-actions button {
+  white-space: nowrap;
+}
+
+.stuck-title {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+}
+
 .confirm-actions {
   display: flex;
   justify-content: center;
